@@ -423,18 +423,10 @@
     if (e.target === lightboxModal) closeLightbox();
   });
 
-  /* ==================== 7. WISHES GUESTBOOK + WHATSAPP ==================== */
-  const WISHES_KEY = 'aayush_nisha_wishes_v1';
-  const DEFAULT_WISHES = [
-    {
-      name: 'Riya & Kabir',
-      message: 'Congratulations Aayush and Nisha! Cannot wait to dance at your Sangeet and Haldi Carnival!',
-    },
-    {
-      name: 'Ananya Sharma',
-      message: 'Wishing you both a lifetime of love, laughter, and endless blessings. Counting down to Feb 8!',
-    },
-  ];
+  /* ==================== 7. WISHES GUESTBOOK (SHARED VIA SUPABASE) + WHATSAPP ==================== */
+  const SUPABASE_URL = 'https://xtuunifqwfordzimuepv.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_0TzwwWjeoMlUsH1U1UWd4Q_eQoGGIqW';
+  const WISHES_ENDPOINT = `${SUPABASE_URL}/rest/v1/wishes`;
 
   const wishesWall = document.getElementById('wishes-wall');
   const wishesForm = document.getElementById('wishes-form');
@@ -444,28 +436,23 @@
   const wishWhatsappBtn = document.getElementById('wish-whatsapp-btn');
   const wishStatus = document.getElementById('wish-status');
 
-  function loadWishes() {
-    try {
-      const raw = localStorage.getItem(WISHES_KEY);
-      if (raw) return JSON.parse(raw);
-    } catch (_) {}
-    return DEFAULT_WISHES;
-  }
-
-  function saveWishes(list) {
-    try {
-      localStorage.setItem(WISHES_KEY, JSON.stringify(list));
-    } catch (_) {}
-  }
+  let wishesList = [];
 
   function renderWishes(list) {
     wishesWall.innerHTML = '';
+    if (!list.length) {
+      const empty = document.createElement('p');
+      empty.className = 'italic-hint';
+      empty.textContent = 'Be the first to bless Aayush & Nisha!';
+      wishesWall.appendChild(empty);
+      return;
+    }
     list.forEach((w) => {
       const card = document.createElement('div');
       card.className = 'wish-item';
       const author = document.createElement('p');
       author.className = 'wish-author';
-      author.textContent = w.name;
+      author.textContent = w.guest_name || w.name;
       const text = document.createElement('p');
       text.className = 'wish-text';
       text.textContent = w.message;
@@ -474,15 +461,35 @@
     });
   }
 
-  let wishesList = loadWishes();
-  renderWishes(wishesList);
+  async function fetchWishes() {
+    wishesWall.innerHTML = '<p class="italic-hint">Loading wishes...</p>';
+    try {
+      const res = await fetch(
+        `${WISHES_ENDPOINT}?select=id,guest_name,message,created_at&order=created_at.desc&limit=100`,
+        {
+          headers: {
+            apikey: SUPABASE_PUBLISHABLE_KEY,
+          },
+        }
+      );
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      wishesList = await res.json();
+      renderWishes(wishesList);
+    } catch (err) {
+      console.error('Failed to load wishes:', err);
+      wishesWall.innerHTML =
+        '<p class="italic-hint">Could not load wishes right now. Please refresh in a moment.</p>';
+    }
+  }
 
-  wishesForm.addEventListener('submit', (e) => {
+  fetchWishes();
+
+  wishesForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const name = wishNameInput.value.trim();
+    const guest_name = wishNameInput.value.trim();
     const message = wishMessageInput.value.trim();
 
-    if (!name || !message) {
+    if (!guest_name || !message) {
       wishStatus.className = 'form-status error';
       wishStatus.textContent = 'Please enter both your name and a wish.';
       return;
@@ -493,17 +500,35 @@
     wishStatus.className = 'form-status';
     wishStatus.textContent = '';
 
-    setTimeout(() => {
-      wishesList = [{ name, message }, ...wishesList];
-      saveWishes(wishesList);
+    try {
+      const res = await fetch(WISHES_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          apikey: SUPABASE_PUBLISHABLE_KEY,
+          'Content-Type': 'application/json',
+          Prefer: 'return=representation',
+        },
+        body: JSON.stringify({ guest_name, message }),
+      });
+
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const inserted = await res.json();
+      const newWish = Array.isArray(inserted) && inserted[0] ? inserted[0] : { guest_name, message };
+
+      wishesList = [newWish, ...wishesList];
       renderWishes(wishesList);
       wishNameInput.value = '';
       wishMessageInput.value = '';
-      wishSubmitBtn.disabled = false;
-      wishSubmitBtn.textContent = 'Send wishes';
       wishStatus.textContent = '✓ Your wishes were sent to Aayush & Nisha';
       spawnPetals(28);
-    }, 550);
+    } catch (err) {
+      console.error('Failed to post wish:', err);
+      wishStatus.className = 'form-status error';
+      wishStatus.textContent = 'Could not send wish right now. Please check your connection and try again.';
+    } finally {
+      wishSubmitBtn.disabled = false;
+      wishSubmitBtn.textContent = 'Send wishes';
+    }
   });
 
   wishWhatsappBtn.addEventListener('click', () => {
