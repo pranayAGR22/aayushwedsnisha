@@ -547,30 +547,93 @@
 
   const albumInput = document.getElementById('album-file-input');
   const uploadDropzone = document.getElementById('upload-dropzone');
-  const albumGrid = document.getElementById('album-grid');
+  const albumCarouselWrap = document.getElementById('album-carousel-wrap');
+  const albumTrack = document.getElementById('album-track');
+  const albumPrevBtn = document.getElementById('album-prev');
+  const albumNextBtn = document.getElementById('album-next');
+  const albumDotsWrap = document.getElementById('album-dots');
   const albumStatus = document.getElementById('album-status');
 
   let albumPhotos = [];
+  let albumActiveIdx = 0;
+
+  function scrollToAlbumSlide(idx) {
+    const slides = Array.from(albumTrack.querySelectorAll('.album-slide'));
+    if (!slides.length) return;
+    const clamped = Math.max(0, Math.min(slides.length - 1, idx));
+    const slide = slides[clamped];
+    const offset = slide.offsetLeft - (albumTrack.clientWidth - slide.clientWidth) / 2;
+    albumTrack.scrollTo({ left: offset, behavior: 'smooth' });
+    updateAlbumDots(clamped);
+  }
+
+  function updateAlbumDots(idx) {
+    albumActiveIdx = idx;
+    Array.from(albumDotsWrap.querySelectorAll('.dot')).forEach((d, i) => {
+      d.classList.toggle('active', i === idx);
+    });
+  }
+
+  albumPrevBtn.addEventListener('click', () => scrollToAlbumSlide(albumActiveIdx - 1));
+  albumNextBtn.addEventListener('click', () => scrollToAlbumSlide(albumActiveIdx + 1));
+
+  let albumScrollTimer;
+  albumTrack.addEventListener('scroll', () => {
+    clearTimeout(albumScrollTimer);
+    albumScrollTimer = setTimeout(() => {
+      const slides = Array.from(albumTrack.querySelectorAll('.album-slide'));
+      if (!slides.length) return;
+      const center = albumTrack.scrollLeft + albumTrack.clientWidth / 2;
+      let closestIdx = 0;
+      let minDiff = Infinity;
+      slides.forEach((s, i) => {
+        const sCenter = s.offsetLeft + s.clientWidth / 2;
+        const diff = Math.abs(sCenter - center);
+        if (diff < minDiff) {
+          minDiff = diff;
+          closestIdx = i;
+        }
+      });
+      updateAlbumDots(closestIdx);
+    }, 60);
+  });
 
   function renderAlbum() {
-    albumGrid.innerHTML = '';
+    albumTrack.innerHTML = '';
+    albumDotsWrap.innerHTML = '';
+
+    if (!albumPhotos.length) {
+      albumCarouselWrap.hidden = true;
+      return;
+    }
+
+    albumCarouselWrap.hidden = false;
+    albumPrevBtn.style.display = albumPhotos.length > 1 ? '' : 'none';
+    albumNextBtn.style.display = albumPhotos.length > 1 ? '' : 'none';
+
     albumPhotos.forEach((photo, idx) => {
-      const item = document.createElement('div');
-      item.className = 'album-thumb';
+      const slide = document.createElement('figure');
+      slide.className = 'album-slide';
+      slide.setAttribute('tabindex', '0');
+      slide.setAttribute('role', 'button');
+      slide.setAttribute('aria-label', `Open wedding album photo ${idx + 1} in full screen`);
+
       const img = document.createElement('img');
       img.src = photo.public_url;
       img.alt = photo.file_name || 'Wedding album photo';
       img.loading = 'lazy';
       img.addEventListener('error', () => {
-        item.remove();
+        albumPhotos = albumPhotos.filter((p) => p.public_url !== photo.public_url);
+        renderAlbum();
       });
+
       const badge = document.createElement('span');
       badge.className = 'album-check';
       badge.setAttribute('aria-hidden', 'true');
       badge.textContent = '✓';
-      item.append(img, badge);
+      slide.append(img, badge);
 
-      item.addEventListener('click', () => {
+      const openSlide = () => {
         openLightbox(
           albumPhotos.map((p) => ({
             src: p.public_url,
@@ -579,9 +642,30 @@
           })),
           idx
         );
+      };
+
+      slide.addEventListener('click', openSlide);
+      slide.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openSlide();
+        }
       });
-      albumGrid.appendChild(item);
+
+      albumTrack.appendChild(slide);
+
+      if (albumPhotos.length > 1 && idx < 12) {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'dot' + (idx === 0 ? ' active' : '');
+        dot.setAttribute('aria-label', `Go to album photo ${idx + 1}`);
+        dot.addEventListener('click', () => scrollToAlbumSlide(idx));
+        albumDotsWrap.appendChild(dot);
+      }
     });
+
+    albumActiveIdx = 0;
+    albumTrack.scrollTo({ left: 0 });
   }
 
   async function fetchAlbumPhotos() {

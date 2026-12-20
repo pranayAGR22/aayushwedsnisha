@@ -424,7 +424,21 @@
 
       <p class="form-status" id="album-status" role="status" aria-live="polite"></p>
 
-      <div class="album-grid" id="album-grid" aria-label="Shared wedding album photos"></div>
+      <div class="album-carousel-wrap" id="album-carousel-wrap" hidden>
+        <div class="carousel-wrapper">
+          <button type="button" class="carousel-nav prev" id="album-prev" aria-label="Previous album photo">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+
+          <div class="album-track" id="album-track" role="region" aria-label="Shared wedding album photos"></div>
+
+          <button type="button" class="carousel-nav next" id="album-next" aria-label="Next album photo">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
+
+        <div class="dots" id="album-dots" aria-label="Wedding album pagination"></div>
+      </div>
     </section>
 
     <!-- ==================== 8. VENUE & DIRECTIONS FOOTER CARD ==================== -->
