@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Aayush &amp; Nisha — Wedding Invitation</title>
+  <meta name="description" content="You are cordially invited to celebrate the wedding of Aayush Agrawal & Nisha Agrawal on 8th & 9th February 2027 at Fortune Wellness Resort." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Montserrat:wght@400;500;600&family=Noto+Serif+Devanagari:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Full-viewport falling petals canvas -->
+  <canvas id="petals-canvas" aria-hidden="true"></canvas>
+
+  <!-- Main mobile-first invitation stack -->
+  <main class="invite-shell">
+
+    <!-- ==================== 1. GANESHA HERO CARD ==================== -->
+    <section class="card hero-card" id="hero">
+      <div class="hero-art-wrap">
+        <img
+          src="assets/ganesha-hero.jpg"
+          alt="Lord Ganesha seated on a pink lotus with temple bells, marigolds, peacocks, and heritage palace domes"
+          class="hero-art"
+        />
+        <div class="hero-top-overlay">
+          <p class="sanskrit-invocation">ॐ श्री गणेशाय नमः</p>
+        </div>
+        <div class="hero-bottom-fade">
+          <button type="button" class="scroll-cue" id="scroll-cue-btn" aria-label="Scroll to invitation">
+            <span>Scroll to begin</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. INTERACTIVE SCROLL REVEAL CARD ==================== -->
+    <section class="card scroll-card" id="invitation-scroll">
+      <div class="floral-corner tl" aria-hidden="true"></div>
+      <div class="floral-corner tr" aria-hidden="true"></div>
+      <div class="floral-corner bl" aria-hidden="true"></div>
+      <div class="floral-corner br" aria-hidden="true"></div>
+
+      <div class="royal-scroll" id="royal-scroll" data-open="false">
+        <!-- Top golden scroll rod -->
+        <div class="scroll-rod scroll-rod-top" aria-hidden="true">
+          <span class="rod-finial left"></span>
+          <span class="rod-bar"></span>
+          <span class="rod-finial right"></span>
+        </div>
+
+        <!-- Parchment body -->
+        <div class="scroll-parchment" id="scroll-parchment">
+          <!-- Always visible crest + tap trigger when closed -->
+          <div class="scroll-header" id="scroll-tap-area" role="button" tabindex="0" aria-expanded="false" aria-controls="scroll-reveal-body">
+            <img src="assets/monogram-an.png" alt="Aayush and Nisha Monogram" class="monogram-img" />
+            <p class="eyebrow">WEDDING INVITATION</p>
+            <h1 class="couple-title">AAYUSH <span class="amp">&amp;</span> NISHA</h1>
+            <div class="tap-prompt" id="tap-prompt">
+              <span class="pulse-dot"></span>
+              <span>Tap scroll to reveal the date</span>
+              <span class="petal-icon">🌸</span>
+            </div>
+          </div>
+
+          <!-- Unrolled details -->
+          <div class="scroll-reveal-body" id="scroll-reveal-body" aria-hidden="true">
+            <div class="gold-divider" aria-hidden="true">
+              <span></span><i class="diamond"></i><span></span>
+            </div>
+
+            <!-- Interactive Date / Save to Calendar -->
+            <div class="calendar-widget">
+              <button type="button" class="pill-btn date-pill" id="calendar-toggle-btn" aria-expanded="false" aria-controls="calendar-menu">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                <span>8th &amp; 9th Feb 2027, Mon – Tue</span>
+              </button>
+              <p class="italic-hint">Tap the date to add it to your calendar</p>
+
+              <!-- Calendar Options Dropdown -->
+              <div class="calendar-menu" id="calendar-menu" hidden>
+                <a
+                  href="#"
+                  id="google-cal-link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="cal-option"
+                >
+                  <span class="cal-icon">📅</span>
+                  <span>Google Calendar</span>
+                  <span class="cal-arrow">↗</span>
+                </a>
+                <button type="button" class="cal-option" id="ics-download-btn">
+                  <span class="cal-icon">🍎</span>
+                  <span>Apple or Outlook calendar</span>
+                  <span class="cal-arrow">↓</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Interactive Venue Link -->
+            <div class="venue-inline">
+              <a
+                href="https://maps.app.goo.gl/gYSegvTEzqcVxVV7A?g_st=ac"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="venue-link"
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                  <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+                <span>Fortune Wellness Resort</span>
+              </a>
+              <p class="micro-hint">Tap venue for Google Maps</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom golden scroll rod -->
+        <div class="scroll-rod scroll-rod-bottom" aria-hidden="true">
+          <span class="rod-finial left"></span>
+          <span class="rod-bar"></span>
+          <span class="rod-finial right"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. FORMAL FAMILY INVITATION CARD ==================== -->
+    <section class="card family-card" id="family-invite">
+      <div class="floral-corner tl" aria-hidden="true"></div>
+      <div class="floral-corner tr" aria-hidden="true"></div>
+      <div class="floral-corner bl" aria-hidden="true"></div>
+      <div class="floral-corner br" aria-hidden="true"></div>
+
+      <p class="eyebrow">WITH THE BLESSINGS OF OUR ELDERS</p>
+
+      <div class="family-copy">
+        <p class="parents-lead">Shri Ajay &amp; Smt. Aanchal Agrawal</p>
+        <p class="invite-prose">
+          request your gracious presence and blessings at the auspicious wedding of their beloved son
+        </p>
+
+        <h2 class="formal-names">
+          <span>AAYUSH AGRAWAL</span>
+          <em class="with-word">with</em>
+          <span>NISHA AGRAWAL</span>
+        </h2>
+
+        <p class="invite-prose">
+          Daughter of<br />
+          <strong class="parents-lead-inline">Shri Deepak &amp; Smt. Ranjana Agrawal</strong>
+        </p>
+      </div>
+
+      <div class="gold-divider" aria-hidden="true">
+        <span></span><i class="diamond"></i><span></span>
+      </div>
+
+      <p class="italic-quote">
+        “Two souls, one heart — come celebrate love, laughter, and timeless traditions with us.”
+      </p>
+    </section>
+
+    <!-- ==================== 4. THE CELEBRATIONS (SWIPEABLE EVENTS) ==================== -->
+    <section class="card celebrations-card" id="celebrations">
+      <div class="section-header">
+        <p class="eyebrow">8 &amp; 9 FEB 2027</p>
+        <h2 class="section-title">THE CELEBRATIONS</h2>
+        <p class="italic-hint">Swipe to see all four, tap one to open it</p>
+      </div>
+
+      <div class="carousel-wrapper">
+        <button type="button" class="carousel-nav prev" id="events-prev" aria-label="Previous event">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+
+        <div class="events-track" id="events-track" role="region" aria-label="Wedding celebrations">
+          <!-- Event 1: Mayra & Bhaat -->
+          <article class="event-slide" data-event-index="0" tabindex="0" role="button" aria-label="Open Mayra and Bhaat details">
+            <div class="event-card-inner">
+              <div class="event-art-box">
+                <img src="assets/event-mayra.jpg" alt="Watercolor illustration for Mayra and Bhaat" loading="lazy" />
+              </div>
+              <p class="event-date">8TH FEB 2027, MONDAY</p>
+              <h3 class="event-name">Mayra &amp; Bhaat</h3>
+              <p class="event-desc">An afternoon of maternal blessings, heartfelt traditions, and joyous family warmth.</p>
+              <div class="event-meta">
+                <p><strong>Ceremony</strong> — 12:00 pm onwards</p>
+                <p><strong>Lunch</strong> — 1:30 pm onwards</p>
+                <p class="event-venue">at Heritage Courtyard, Fortune Wellness Resort</p>
+              </div>
+              <div class="dress-code-pill">
+                <span class="dress-label">COLOUR THEME</span>
+                <div class="dress-row">
+                  <span class="swatches" aria-hidden="true">
+                    <i style="background:#A63A3A"></i>
+                    <i style="background:#D9A441"></i>
+                    <i style="background:#F3E1BD"></i>
+                  </span>
+                  <span class="dress-name">Crimson &amp; Gold</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Event 2: Sangeet -->
+          <article class="event-slide" data-event-index="1" tabindex="0" role="button" aria-label="Open Sangeet details">
+            <div class="event-card-inner">
+              <div class="event-art-box">
+                <img src="assets/event-sangeet.jpg" alt="Watercolor illustration for Sangeet" loading="lazy" />
+              </div>
+              <p class="event-date">8TH FEB 2027, MONDAY</p>
+              <h3 class="event-name">Sangeet</h3>
+              <p class="event-desc">A night of song, dance, laughter, and unforgettable memories under the stars.</p>
+              <div class="event-meta">
+                <p><strong>Performances</strong> — 7:00 pm onwards</p>
+                <p><strong>Dinner</strong> — 8:30 pm onwards</p>
+                <p class="event-venue">at Grand Lawn, Fortune Wellness Resort</p>
+              </div>
+              <div class="dress-code-pill">
+                <span class="dress-label">COLOUR THEME</span>
+                <div class="dress-row">
+                  <span class="swatches" aria-hidden="true">
+                    <i style="background:#2E3A67"></i>
+                    <i style="background:#6B3A5B"></i>
+                    <i style="background:#C9A96E"></i>
+                  </span>
+                  <span class="dress-name">Royal Jewel Tones</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Event 3: Haldi Carnival -->
+          <article class="event-slide" data-event-index="2" tabindex="0" role="button" aria-label="Open Haldi Carnival details">
+            <div class="event-card-inner">
+              <div class="event-art-box">
+                <img src="assets/event-haldi.jpg" alt="Watercolor illustration for Haldi Carnival" loading="lazy" />
+              </div>
+              <p class="event-date">9TH FEB 2027, TUESDAY</p>
+              <h3 class="event-name">Haldi Carnival</h3>
+              <p class="event-desc">A bright and joyful haldi morning filled with turmeric, marigolds, and smiles.</p>
+              <div class="event-meta">
+                <p><strong>Haldi Carnival</strong> — 11:00 am onwards</p>
+                <p><strong>Brunch</strong> — 12:30 pm onwards</p>
+                <p class="event-venue">at Poolside Garden, Fortune Wellness Resort</p>
+              </div>
+              <div class="dress-code-pill">
+                <span class="dress-label">COLOUR THEME</span>
+                <div class="dress-row">
+                  <span class="swatches" aria-hidden="true">
+                    <i style="background:#F2C14E"></i>
+                    <i style="background:#E89923"></i>
+                    <i style="background:#FAF6EB"></i>
+                  </span>
+                  <span class="dress-name">Yellow &amp; Ivory</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Event 4: Nikasi & Baraat -->
+          <article class="event-slide" data-event-index="3" tabindex="0" role="button" aria-label="Open Nikasi and Baraat details">
+            <div class="event-card-inner">
+              <div class="event-art-box">
+                <img src="assets/event-baraat.jpg" alt="Watercolor illustration for Nikasi and Baraat" loading="lazy" />
+              </div>
+              <p class="event-date">9TH FEB 2027, TUESDAY</p>
+              <h3 class="event-name">Nikasi &amp; Baraat</h3>
+              <p class="event-desc">The royal wedding procession, varmala, and sacred pheras celebrating forever.</p>
+              <div class="event-meta">
+                <p><strong>Nikasi</strong> — 5:30 pm &nbsp;·&nbsp; <strong>Baraat</strong> — 7:00 pm</p>
+                <p><strong>Dinner</strong> — 8:30 pm onwards</p>
+                <p class="event-venue">at Royal Pavilion, Fortune Wellness Resort</p>
+              </div>
+              <div class="dress-code-pill">
+                <span class="dress-label">COLOUR THEME</span>
+                <div class="dress-row">
+                  <span class="swatches" aria-hidden="true">
+                    <i style="background:#E8B4B8"></i>
+                    <i style="background:#C8D8C5"></i>
+                    <i style="background:#D8B878"></i>
+                  </span>
+                  <span class="dress-name">Royal Pastels</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <button type="button" class="carousel-nav next" id="events-next" aria-label="Next event">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+
+      <div class="dots" id="events-dots" aria-label="Event slides pagination"></div>
+    </section>
+
+    <!-- ==================== 5. PRE-WEDDING SHOOT GALLERY ==================== -->
+    <section class="card gallery-card" id="prewedding">
+      <div class="section-header">
+        <p class="eyebrow">BEFORE THE BIG DAY</p>
+        <h2 class="section-title">PRE-WEDDING SHOOT</h2>
+        <p class="italic-hint">Swipe through their favourite frames · Tap to expand</p>
+      </div>
+
+      <div class="carousel-wrapper">
+        <button type="button" class="carousel-nav prev" id="gallery-prev" aria-label="Previous photo">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+
+        <div class="gallery-track" id="gallery-track">
+          <figure class="photo-slide" data-photo-index="0" tabindex="0" role="button" aria-label="Open pre-wedding photo 1 in full screen">
+            <img src="assets/prewedding-1.jpg" alt="Aayush and Nisha walking through a sunlit heritage archway" loading="lazy" />
+            <figcaption>Golden Hour · Heritage Archway</figcaption>
+          </figure>
+          <figure class="photo-slide" data-photo-index="1" tabindex="0" role="button" aria-label="Open pre-wedding photo 2 in full screen">
+            <img src="assets/prewedding-2.svg" alt="Aayush and Nisha laughing together in a palace garden" loading="lazy" />
+            <figcaption>Candid Moments · Garden Courtyard</figcaption>
+          </figure>
+          <figure class="photo-slide" data-photo-index="2" tabindex="0" role="button" aria-label="Open pre-wedding photo 3 in full screen">
+            <img src="assets/prewedding-3.svg" alt="Aayush and Nisha by a lantern-lit courtyard fountain at dusk" loading="lazy" />
+            <figcaption>Under the Lanterns · Dusk</figcaption>
+          </figure>
+        </div>
+
+        <button type="button" class="carousel-nav next" id="gallery-next" aria-label="Next photo">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+
+      <div class="dots" id="gallery-dots" aria-label="Pre-wedding photo pagination"></div>
+    </section>
+
+    <!-- ==================== 6. SEND YOUR WISHES (GUESTBOOK + WHATSAPP) ==================== -->
+    <section class="card wishes-card" id="wishes">
+      <div class="floral-corner tl" aria-hidden="true"></div>
+      <div class="floral-corner tr" aria-hidden="true"></div>
+
+      <div class="section-header">
+        <p class="eyebrow">FOR AAYUSH &amp; NISHA</p>
+        <h2 class="section-title">SEND YOUR WISHES</h2>
+        <p class="italic-hint">Leave a heartfelt blessing for the couple</p>
+      </div>
+
+      <form class="wishes-form" id="wishes-form" novalidate>
+        <div class="field-group">
+          <input
+            type="text"
+            id="wish-name"
+            name="name"
+            placeholder="Your name"
+            autocomplete="name"
+            required
+          />
+        </div>
+        <div class="field-group">
+          <textarea
+            id="wish-message"
+            name="message"
+            rows="3"
+            placeholder="Write a message for Aayush &amp; Nisha..."
+            required
+          ></textarea>
+        </div>
+
+        <div class="wishes-actions">
+          <button type="submit" class="pill-btn primary-btn" id="wish-submit-btn">
+            Send wishes
+          </button>
+          <button type="button" class="pill-btn whatsapp-btn" id="wish-whatsapp-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+            </svg>
+            <span>WhatsApp</span>
+          </button>
+        </div>
+
+        <p class="form-status" id="wish-status" role="status" aria-live="polite"></p>
+      </form>
+
+      <div class="wishes-wall" id="wishes-wall" aria-label="Guest wishes"></div>
+    </section>
+
+    <!-- ==================== 7. COLLABORATIVE WEDDING PHOTO ALBUM ==================== -->
+    <section class="card album-card" id="photo-album">
+      <div class="section-header">
+        <p class="eyebrow">FOR AAYUSH &amp; NISHA</p>
+        <h2 class="section-title">SHARE YOUR PHOTOS</h2>
+        <p class="italic-hint">Clicked a lovely moment of the couple? Add it to their wedding album</p>
+      </div>
+
+      <label class="upload-dropzone" id="upload-dropzone" for="album-file-input">
+        <input
+          type="file"
+          id="album-file-input"
+          accept="image/*"
+          multiple
+          hidden
+        />
+        <span class="upload-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+        </span>
+        <span class="upload-title">Tap to add photos of the couple or drop them here</span>
+        <span class="upload-sub">JPG, PNG or WEBP · Added directly to the wedding album</span>
+      </label>
+
+      <p class="form-status" id="album-status" role="status" aria-live="polite"></p>
+
+      <div class="album-grid" id="album-grid" aria-label="Shared wedding album photos"></div>
+    </section>
+
+    <!-- ==================== 8. VENUE & DIRECTIONS FOOTER CARD ==================== -->
+    <section class="card venue-card" id="venue">
+      <div class="floral-corner tl" aria-hidden="true"></div>
+      <div class="floral-corner tr" aria-hidden="true"></div>
+      <div class="floral-corner bl" aria-hidden="true"></div>
+      <div class="floral-corner br" aria-hidden="true"></div>
+
+      <p class="eyebrow">THE DESTINATION</p>
+      <h2 class="section-title">FORTUNE WELLNESS RESORT</h2>
+      <p class="italic-hint">8th &amp; 9th February 2027</p>
+
+      <div class="venue-actions">
+        <a
+          href="https://maps.app.goo.gl/gYSegvTEzqcVxVV7A?g_st=ac"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="pill-btn primary-btn"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+          <span>Open in Google Maps</span>
+        </a>
+
+        <a
+          href="https://wa.me/9779803062257?text=Namaste!%20So%20excited%20to%20celebrate%20Aayush%20%26%20Nisha%27s%20wedding!"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="pill-btn outline-btn"
+        >
+          <span>Contact Family · +977 9803062257</span>
+        </a>
+      </div>
+
+      <div class="footer-crest">
+        <img src="assets/monogram-an.png" alt="Aayush and Nisha Monogram" class="footer-monogram" />
+        <p class="footer-signoff">We can’t wait to celebrate with you</p>
+        <p class="footer-names">Aayush &amp; Nisha</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Petal Shower Button -->
+  <button type="button" class="floating-petals-btn" id="floating-petals-btn" title="Shower flower petals">
+    <span>🌸</span>
+    <span class="floating-label">Petals</span>
+  </button>
+
+  <!-- ==================== MODALS & SHEETS ==================== -->
+
+  <!-- Calendar Saved Sheet -->
+  <div class="modal-backdrop" id="calendar-sheet-modal" hidden role="dialog" aria-modal="true" aria-labelledby="cal-sheet-title">
+    <div class="sheet-card">
+      <button type="button" class="modal-close" data-close-modal="calendar-sheet-modal" aria-label="Close">×</button>
+      <div class="saved-badge">✓ Saved to Calendar</div>
+      <h3 class="sheet-title" id="cal-sheet-title">Aayush &amp; Nisha’s Wedding</h3>
+      <p class="sheet-row"><strong>Date:</strong> Mon, 8 Feb – Tue, 9 Feb 2027</p>
+      <p class="sheet-row"><strong>Venue:</strong> Fortune Wellness Resort</p>
+      <p class="sheet-row"><strong>Reminder:</strong> 1 day before</p>
+      <p class="sheet-note">Your <code>.ics</code> invite file has been downloaded. Open it to add directly to Apple Calendar or Outlook.</p>
+      <button type="button" class="pill-btn primary-btn full-width" data-close-modal="calendar-sheet-modal">Done</button>
+    </div>
+  </div>
+
+  <!-- Event Detail Modal -->
+  <div class="modal-backdrop" id="event-detail-modal" hidden role="dialog" aria-modal="true" aria-labelledby="event-modal-title">
+    <div class="sheet-card event-sheet">
+      <button type="button" class="modal-close" data-close-modal="event-detail-modal" aria-label="Close">×</button>
+      <div class="event-sheet-art">
+        <img id="event-modal-img" src="" alt="" />
+      </div>
+      <p class="event-date" id="event-modal-date"></p>
+      <h3 class="sheet-title" id="event-modal-title"></h3>
+      <p class="event-desc" id="event-modal-desc"></p>
+      <div class="event-sheet-meta" id="event-modal-meta"></div>
+      <div class="dress-code-pill" id="event-modal-dress"></div>
+      <div class="sheet-actions">
+        <a id="event-modal-gcal" href="#" target="_blank" rel="noopener noreferrer" class="pill-btn primary-btn">Add to Google Calendar</a>
+        <a href="https://maps.app.goo.gl/gYSegvTEzqcVxVV7A?g_st=ac" target="_blank" rel="noopener noreferrer" class="pill-btn outline-btn">Directions</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Photo Lightbox -->
+  <div class="lightbox-backdrop" id="lightbox-modal" hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
+    <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close photo">×</button>
+    <button type="button" class="lightbox-nav prev" id="lightbox-prev" aria-label="Previous photo">‹</button>
+    <figure class="lightbox-figure">
+      <img id="lightbox-img" src="" alt="" />
+      <figcaption id="lightbox-caption"></figcaption>
+    </figure>
+    <button type="button" class="lightbox-nav next" id="lightbox-next" aria-label="Next photo">›</button>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

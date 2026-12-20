@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F7EFE0"/>
+      <stop offset="100%" stop-color="#EADCC3"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#D4B577"/>
+      <stop offset="100%" stop-color="#9A783F"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#bg)"/>
+  <path d="M90 910 L90 360 Q90 120 400 100 Q710 120 710 360 L710 910 Z" fill="none" stroke="url(#gold)" stroke-width="2.5" opacity="0.65"/>
+  <path d="M112 890 L112 365 Q112 146 400 126 Q688 146 688 365 L688 890 Z" fill="none" stroke="url(#gold)" stroke-width="1" opacity="0.45"/>
+  <text x="400" y="455" text-anchor="middle" font-family="Georgia, serif" font-size="64" letter-spacing="10" fill="#9A783F" opacity="0.85">A &amp; N</text>
+  <line x1="280" y1="495" x2="520" y2="495" stroke="#B5945B" stroke-width="1.2" opacity="0.6"/>
+  <text x="400" y="550" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="28" fill="#6F5E46">Pre-Wedding Frame II</text>
+  <text x="400" y="595" text-anchor="middle" font-family="sans-serif" font-size="16" letter-spacing="3" fill="#8C7A60">DROP YOUR FAVOURITE COUPLE PHOTO HERE</text>
+</svg>

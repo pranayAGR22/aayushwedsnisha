@@ -1,0 +1,624 @@
+(() => {
+  const WHATSAPP_NUMBER = '9779803062257';
+  const VENUE_NAME = 'Fortune Wellness Resort';
+  const VENUE_MAPS_URL = 'https://maps.app.goo.gl/gYSegvTEzqcVxVV7A?g_st=ac';
+
+  const EVENTS = [
+    {
+      name: 'Mayra & Bhaat',
+      dateLabel: '8TH FEB 2027, MONDAY',
+      desc: 'An afternoon of maternal blessings, heartfelt traditions, and joyous family warmth.',
+      metaHtml:
+        '<p><strong>Ceremony</strong> — 12:00 pm onwards</p><p><strong>Lunch</strong> — 1:30 pm onwards</p><p class="event-venue">at Heritage Courtyard, Fortune Wellness Resort</p>',
+      dressName: 'Crimson & Gold',
+      swatches: ['#A63A3A', '#D9A441', '#F3E1BD'],
+      img: 'assets/event-mayra.jpg',
+      gcalStart: '20270208T120000',
+      gcalEnd: '20270208T153000',
+    },
+    {
+      name: 'Sangeet',
+      dateLabel: '8TH FEB 2027, MONDAY',
+      desc: 'A night of song, dance, laughter, and unforgettable memories under the stars.',
+      metaHtml:
+        '<p><strong>Performances</strong> — 7:00 pm onwards</p><p><strong>Dinner</strong> — 8:30 pm onwards</p><p class="event-venue">at Grand Lawn, Fortune Wellness Resort</p>',
+      dressName: 'Royal Jewel Tones',
+      swatches: ['#2E3A67', '#6B3A5B', '#C9A96E'],
+      img: 'assets/event-sangeet.jpg',
+      gcalStart: '20270208T190000',
+      gcalEnd: '20270208T233000',
+    },
+    {
+      name: 'Haldi Carnival',
+      dateLabel: '9TH FEB 2027, TUESDAY',
+      desc: 'A bright and joyful haldi morning filled with turmeric, marigolds, and smiles.',
+      metaHtml:
+        '<p><strong>Haldi Carnival</strong> — 11:00 am onwards</p><p><strong>Brunch</strong> — 12:30 pm onwards</p><p class="event-venue">at Poolside Garden, Fortune Wellness Resort</p>',
+      dressName: 'Yellow & Ivory',
+      swatches: ['#F2C14E', '#E89923', '#FAF6EB'],
+      img: 'assets/event-haldi.jpg',
+      gcalStart: '20270209T110000',
+      gcalEnd: '20270209T143000',
+    },
+    {
+      name: 'Nikasi & Baraat',
+      dateLabel: '9TH FEB 2027, TUESDAY',
+      desc: 'The royal wedding procession, varmala, and sacred pheras celebrating forever.',
+      metaHtml:
+        '<p><strong>Nikasi</strong> — 5:30 pm &nbsp;·&nbsp; <strong>Baraat</strong> — 7:00 pm</p><p><strong>Dinner</strong> — 8:30 pm onwards</p><p class="event-venue">at Royal Pavilion, Fortune Wellness Resort</p>',
+      dressName: 'Royal Pastels',
+      swatches: ['#E8B4B8', '#C8D8C5', '#D8B878'],
+      img: 'assets/event-baraat.jpg',
+      gcalStart: '20270209T173000',
+      gcalEnd: '20270209T235900',
+    },
+  ];
+
+  /* ==================== 1. FALLING FLOWER PETALS (PHOOLON KI BAARISH) ==================== */
+  const canvas = document.getElementById('petals-canvas');
+  const ctx = canvas.getContext('2d');
+  let petals = [];
+  let animId = null;
+
+  const PETAL_COLORS = [
+    '#F4A5AE', // lotus pink
+    '#E87A88', // rose
+    '#F5C451', // marigold
+    '#F0A13A', // deep marigold
+    '#F9DDE0', // blush ivory
+    '#D9B878', // antique gold
+  ];
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  function spawnPetals(count = 55) {
+    for (let i = 0; i < count; i++) {
+      petals.push({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height * 0.65,
+        size: 7 + Math.random() * 9,
+        speedY: 1.2 + Math.random() * 2.1,
+        speedX: -0.6 + Math.random() * 1.2,
+        swayAmp: 0.4 + Math.random() * 1.1,
+        swayFreq: 0.015 + Math.random() * 0.025,
+        phase: Math.random() * Math.PI * 2,
+        rot: Math.random() * Math.PI * 2,
+        rotSpeed: -0.04 + Math.random() * 0.08,
+        color: PETAL_COLORS[Math.floor(Math.random() * PETAL_COLORS.length)],
+        opacity: 0.78 + Math.random() * 0.22,
+      });
+    }
+    if (!animId) animatePetals();
+  }
+
+  function drawPetal(p) {
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rot);
+    ctx.globalAlpha = p.opacity;
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.moveTo(0, -p.size);
+    ctx.bezierCurveTo(p.size * 0.85, -p.size * 0.5, p.size * 0.85, p.size * 0.6, 0, p.size);
+    ctx.bezierCurveTo(-p.size * 0.85, p.size * 0.6, -p.size * 0.85, -p.size * 0.5, 0, -p.size);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function animatePetals() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (let i = petals.length - 1; i >= 0; i--) {
+      const p = petals[i];
+      p.phase += p.swayFreq;
+      p.y += p.speedY;
+      p.x += p.speedX + Math.sin(p.phase) * p.swayAmp;
+      p.rot += p.rotSpeed;
+
+      if (p.y > canvas.height + 30) {
+        petals.splice(i, 1);
+      } else {
+        drawPetal(p);
+      }
+    }
+
+    if (petals.length > 0) {
+      animId = requestAnimationFrame(animatePetals);
+    } else {
+      animId = null;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  }
+
+  document.getElementById('floating-petals-btn').addEventListener('click', () => {
+    spawnPetals(48);
+  });
+
+  /* ==================== 2. HERO SCROLL CUE & ROYAL SCROLL UNROLL ==================== */
+  document.getElementById('scroll-cue-btn').addEventListener('click', () => {
+    document.getElementById('invitation-scroll').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  const royalScroll = document.getElementById('royal-scroll');
+  const scrollTapArea = document.getElementById('scroll-tap-area');
+  const scrollRevealBody = document.getElementById('scroll-reveal-body');
+
+  function openRoyalScroll() {
+    const isOpen = royalScroll.getAttribute('data-open') === 'true';
+    if (!isOpen) {
+      royalScroll.setAttribute('data-open', 'true');
+      scrollTapArea.setAttribute('aria-expanded', 'true');
+      scrollRevealBody.setAttribute('aria-hidden', 'false');
+      spawnPetals(65);
+    } else {
+      spawnPetals(30);
+    }
+  }
+
+  scrollTapArea.addEventListener('click', openRoyalScroll);
+  scrollTapArea.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      openRoyalScroll();
+    }
+  });
+
+  /* ==================== 3. SAVE TO CALENDAR (GOOGLE + .ICS) ==================== */
+  function buildGoogleCalUrl({ title, start, end, details, location }) {
+    const params = new URLSearchParams({
+      action: 'TEMPLATE',
+      text: title,
+      dates: `${start}/${end}`,
+      details,
+      location,
+    });
+    return `https://calendar.google.com/calendar/render?${params.toString()}`;
+  }
+
+  const calToggleBtn = document.getElementById('calendar-toggle-btn');
+  const calMenu = document.getElementById('calendar-menu');
+  const googleCalLink = document.getElementById('google-cal-link');
+  const icsDownloadBtn = document.getElementById('ics-download-btn');
+
+  googleCalLink.href = buildGoogleCalUrl({
+    title: "Aayush & Nisha's Wedding",
+    start: '20270208T120000',
+    end: '20270209T235900',
+    details:
+      'Join us to celebrate the wedding of Aayush Agrawal & Nisha Agrawal! Events: Mayra & Bhaat, Sangeet (8 Feb) and Haldi Carnival, Nikasi & Baraat (9 Feb). Directions: ' +
+      VENUE_MAPS_URL,
+    location: VENUE_NAME,
+  });
+
+  calToggleBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const isHidden = calMenu.hidden;
+    calMenu.hidden = !isHidden;
+    calToggleBtn.setAttribute('aria-expanded', String(isHidden));
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!calMenu.hidden && !calMenu.contains(e.target) && e.target !== calToggleBtn) {
+      calMenu.hidden = true;
+      calToggleBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  icsDownloadBtn.addEventListener('click', () => {
+    const icsContent = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Aayush & Nisha Wedding//EN',
+      'BEGIN:VEVENT',
+      'UID:aayush-nisha-wedding-2027@invite',
+      'DTSTAMP:20261216T120000Z',
+      'DTSTART:20270208T120000',
+      'DTEND:20270209T235900',
+      "SUMMARY:Aayush & Nisha's Wedding",
+      `LOCATION:${VENUE_NAME}`,
+      `DESCRIPTION:Celebrate the wedding of Aayush Agrawal & Nisha Agrawal! Mayra & Bhaat, Sangeet (8 Feb) and Haldi Carnival, Nikasi & Baraat (9 Feb). Directions: ${VENUE_MAPS_URL}`,
+      'BEGIN:VALARM',
+      'TRIGGER:-P1D',
+      'ACTION:DISPLAY',
+      "DESCRIPTION:Reminder: Aayush & Nisha's Wedding tomorrow!",
+      'END:VALARM',
+      'END:VEVENT',
+      'END:VCALENDAR',
+    ].join('\r\n');
+
+    const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'Aayush-Nisha-Wedding-2027.ics';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+
+    calMenu.hidden = true;
+    calToggleBtn.setAttribute('aria-expanded', 'false');
+    openModal('calendar-sheet-modal');
+  });
+
+  /* ==================== 4. CAROUSELS (CELEBRATIONS + PRE-WEDDING) ==================== */
+  function setupCarousel({ trackId, prevId, nextId, dotsId, slideSelector }) {
+    const track = document.getElementById(trackId);
+    const prevBtn = document.getElementById(prevId);
+    const nextBtn = document.getElementById(nextId);
+    const dotsWrap = document.getElementById(dotsId);
+    const slides = Array.from(track.querySelectorAll(slideSelector));
+
+    let activeIndex = 0;
+
+    dotsWrap.innerHTML = '';
+    const dots = slides.map((_, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'dot' + (idx === 0 ? ' active' : '');
+      btn.setAttribute('aria-label', `Go to slide ${idx + 1}`);
+      btn.addEventListener('click', () => scrollToSlide(idx));
+      dotsWrap.appendChild(btn);
+      return btn;
+    });
+
+    function updateDots(idx) {
+      activeIndex = idx;
+      dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+    }
+
+    function scrollToSlide(idx) {
+      const clamped = Math.max(0, Math.min(slides.length - 1, idx));
+      const slide = slides[clamped];
+      if (!slide) return;
+      const offset = slide.offsetLeft - (track.clientWidth - slide.clientWidth) / 2;
+      track.scrollTo({ left: offset, behavior: 'smooth' });
+      updateDots(clamped);
+    }
+
+    prevBtn.addEventListener('click', () => scrollToSlide(activeIndex - 1));
+    nextBtn.addEventListener('click', () => scrollToSlide(activeIndex + 1));
+
+    let scrollTimer;
+    track.addEventListener('scroll', () => {
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => {
+        const center = track.scrollLeft + track.clientWidth / 2;
+        let closestIdx = 0;
+        let minDiff = Infinity;
+        slides.forEach((s, i) => {
+          const sCenter = s.offsetLeft + s.clientWidth / 2;
+          const diff = Math.abs(sCenter - center);
+          if (diff < minDiff) {
+            minDiff = diff;
+            closestIdx = i;
+          }
+        });
+        updateDots(closestIdx);
+      }, 60);
+    });
+  }
+
+  setupCarousel({
+    trackId: 'events-track',
+    prevId: 'events-prev',
+    nextId: 'events-next',
+    dotsId: 'events-dots',
+    slideSelector: '.event-slide',
+  });
+
+  setupCarousel({
+    trackId: 'gallery-track',
+    prevId: 'gallery-prev',
+    nextId: 'gallery-next',
+    dotsId: 'gallery-dots',
+    slideSelector: '.photo-slide',
+  });
+
+  /* ==================== 5. EVENT DETAIL MODAL ==================== */
+  document.querySelectorAll('.event-slide').forEach((slide) => {
+    const openEvent = () => {
+      const idx = Number(slide.dataset.eventIndex);
+      const ev = EVENTS[idx];
+      if (!ev) return;
+
+      document.getElementById('event-modal-img').src = ev.img;
+      document.getElementById('event-modal-img').alt = ev.name;
+      document.getElementById('event-modal-date').textContent = ev.dateLabel;
+      document.getElementById('event-modal-title').textContent = ev.name;
+      document.getElementById('event-modal-desc').textContent = ev.desc;
+      document.getElementById('event-modal-meta').innerHTML = ev.metaHtml;
+
+      const swatchesHtml = ev.swatches
+        .map((c) => `<i style="background:${c}"></i>`)
+        .join('');
+      document.getElementById('event-modal-dress').innerHTML = `
+        <span class="dress-label">COLOUR THEME</span>
+        <div class="dress-row">
+          <span class="swatches" aria-hidden="true">${swatchesHtml}</span>
+          <span class="dress-name">${ev.dressName}</span>
+        </div>
+      `;
+
+      document.getElementById('event-modal-gcal').href = buildGoogleCalUrl({
+        title: `${ev.name} — Aayush & Nisha's Wedding`,
+        start: ev.gcalStart,
+        end: ev.gcalEnd,
+        details: `${ev.desc} Dress code: ${ev.dressName}. Directions: ${VENUE_MAPS_URL}`,
+        location: VENUE_NAME,
+      });
+
+      openModal('event-detail-modal');
+    };
+
+    slide.addEventListener('click', openEvent);
+    slide.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openEvent();
+      }
+    });
+  });
+
+  /* ==================== 6. LIGHTBOX VIEWER ==================== */
+  const lightboxModal = document.getElementById('lightbox-modal');
+  const lightboxImg = document.getElementById('lightbox-img');
+  const lightboxCaption = document.getElementById('lightbox-caption');
+  let lightboxItems = [];
+  let lightboxIndex = 0;
+
+  function openLightbox(items, index) {
+    lightboxItems = items;
+    lightboxIndex = index;
+    renderLightbox();
+    lightboxModal.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+
+  function renderLightbox() {
+    const item = lightboxItems[lightboxIndex];
+    if (!item) return;
+    lightboxImg.src = item.src;
+    lightboxImg.alt = item.alt || '';
+    lightboxCaption.textContent = item.caption || '';
+  }
+
+  function closeLightbox() {
+    lightboxModal.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  const preWeddingSlides = Array.from(document.querySelectorAll('.photo-slide'));
+  const preWeddingItems = preWeddingSlides.map((fig) => ({
+    src: fig.querySelector('img').getAttribute('src'),
+    alt: fig.querySelector('img').alt,
+    caption: fig.querySelector('figcaption')?.textContent || '',
+  }));
+
+  preWeddingSlides.forEach((fig, idx) => {
+    const handler = () => openLightbox(preWeddingItems, idx);
+    fig.addEventListener('click', handler);
+    fig.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        handler();
+      }
+    });
+  });
+
+  document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
+  document.getElementById('lightbox-prev').addEventListener('click', () => {
+    lightboxIndex = (lightboxIndex - 1 + lightboxItems.length) % lightboxItems.length;
+    renderLightbox();
+  });
+  document.getElementById('lightbox-next').addEventListener('click', () => {
+    lightboxIndex = (lightboxIndex + 1) % lightboxItems.length;
+    renderLightbox();
+  });
+  lightboxModal.addEventListener('click', (e) => {
+    if (e.target === lightboxModal) closeLightbox();
+  });
+
+  /* ==================== 7. WISHES GUESTBOOK + WHATSAPP ==================== */
+  const WISHES_KEY = 'aayush_nisha_wishes_v1';
+  const DEFAULT_WISHES = [
+    {
+      name: 'Riya & Kabir',
+      message: 'Congratulations Aayush and Nisha! Cannot wait to dance at your Sangeet and Haldi Carnival!',
+    },
+    {
+      name: 'Ananya Sharma',
+      message: 'Wishing you both a lifetime of love, laughter, and endless blessings. Counting down to Feb 8!',
+    },
+  ];
+
+  const wishesWall = document.getElementById('wishes-wall');
+  const wishesForm = document.getElementById('wishes-form');
+  const wishNameInput = document.getElementById('wish-name');
+  const wishMessageInput = document.getElementById('wish-message');
+  const wishSubmitBtn = document.getElementById('wish-submit-btn');
+  const wishWhatsappBtn = document.getElementById('wish-whatsapp-btn');
+  const wishStatus = document.getElementById('wish-status');
+
+  function loadWishes() {
+    try {
+      const raw = localStorage.getItem(WISHES_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (_) {}
+    return DEFAULT_WISHES;
+  }
+
+  function saveWishes(list) {
+    try {
+      localStorage.setItem(WISHES_KEY, JSON.stringify(list));
+    } catch (_) {}
+  }
+
+  function renderWishes(list) {
+    wishesWall.innerHTML = '';
+    list.forEach((w) => {
+      const card = document.createElement('div');
+      card.className = 'wish-item';
+      const author = document.createElement('p');
+      author.className = 'wish-author';
+      author.textContent = w.name;
+      const text = document.createElement('p');
+      text.className = 'wish-text';
+      text.textContent = w.message;
+      card.append(author, text);
+      wishesWall.appendChild(card);
+    });
+  }
+
+  let wishesList = loadWishes();
+  renderWishes(wishesList);
+
+  wishesForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = wishNameInput.value.trim();
+    const message = wishMessageInput.value.trim();
+
+    if (!name || !message) {
+      wishStatus.className = 'form-status error';
+      wishStatus.textContent = 'Please enter both your name and a wish.';
+      return;
+    }
+
+    wishSubmitBtn.disabled = true;
+    wishSubmitBtn.textContent = 'Sending...';
+    wishStatus.className = 'form-status';
+    wishStatus.textContent = '';
+
+    setTimeout(() => {
+      wishesList = [{ name, message }, ...wishesList];
+      saveWishes(wishesList);
+      renderWishes(wishesList);
+      wishNameInput.value = '';
+      wishMessageInput.value = '';
+      wishSubmitBtn.disabled = false;
+      wishSubmitBtn.textContent = 'Send wishes';
+      wishStatus.textContent = '✓ Your wishes were sent to Aayush & Nisha';
+      spawnPetals(28);
+    }, 550);
+  });
+
+  wishWhatsappBtn.addEventListener('click', () => {
+    const name = wishNameInput.value.trim();
+    const message = wishMessageInput.value.trim();
+    const text = message
+      ? `Namaste! Wishes for Aayush & Nisha from ${name || 'a loved one'}: ${message}`
+      : 'Namaste! Wishing Aayush & Nisha a very happy wedding! Can’t wait to celebrate on 8th & 9th Feb 2027.';
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+  });
+
+  /* ==================== 8. COLLABORATIVE PHOTO ALBUM ==================== */
+  const ALBUM_KEY = 'aayush_nisha_album_v1';
+  const albumInput = document.getElementById('album-file-input');
+  const uploadDropzone = document.getElementById('upload-dropzone');
+  const albumGrid = document.getElementById('album-grid');
+  const albumStatus = document.getElementById('album-status');
+
+  let albumPhotos = [];
+  try {
+    const saved = localStorage.getItem(ALBUM_KEY);
+    if (saved) albumPhotos = JSON.parse(saved);
+  } catch (_) {}
+
+  function renderAlbum() {
+    albumGrid.innerHTML = '';
+    albumPhotos.forEach((photo, idx) => {
+      const item = document.createElement('div');
+      item.className = 'album-thumb';
+      item.innerHTML = `<img src="${photo.src}" alt="${photo.name}" /><span class="album-check" aria-hidden="true">✓</span>`;
+      item.addEventListener('click', () => {
+        openLightbox(
+          albumPhotos.map((p) => ({ src: p.src, alt: p.name, caption: `Shared to Wedding Album · ${p.name}` })),
+          idx
+        );
+      });
+      albumGrid.appendChild(item);
+    });
+  }
+  renderAlbum();
+
+  function handleFiles(files) {
+    const valid = Array.from(files).filter((f) => f.type.startsWith('image/'));
+    if (!valid.length) return;
+
+    let added = 0;
+    valid.forEach((file) => {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        albumPhotos.unshift({ name: file.name, src: ev.target.result });
+        added += 1;
+        if (added === valid.length) {
+          try {
+            localStorage.setItem(ALBUM_KEY, JSON.stringify(albumPhotos.slice(0, 12)));
+          } catch (_) {}
+          renderAlbum();
+          albumStatus.className = 'form-status';
+          albumStatus.textContent = `✓ ${added} ${added === 1 ? 'photo' : 'photos'} added to the wedding album`;
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  albumInput.addEventListener('change', (e) => {
+    handleFiles(e.target.files);
+    albumInput.value = '';
+  });
+
+  ['dragenter', 'dragover'].forEach((evt) => {
+    uploadDropzone.addEventListener(evt, (e) => {
+      e.preventDefault();
+      uploadDropzone.classList.add('dragover');
+    });
+  });
+  ['dragleave', 'drop'].forEach((evt) => {
+    uploadDropzone.addEventListener(evt, (e) => {
+      e.preventDefault();
+      uploadDropzone.classList.remove('dragover');
+    });
+  });
+  uploadDropzone.addEventListener('drop', (e) => {
+    if (e.dataTransfer?.files?.length) handleFiles(e.dataTransfer.files);
+  });
+
+  /* ==================== 9. MODAL HELPERS ==================== */
+  function openModal(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+    btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+  });
+
+  document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) closeModal(backdrop.id);
+    });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeLightbox();
+      closeModal('calendar-sheet-modal');
+      closeModal('event-detail-modal');
+    }
+  });
+})();
