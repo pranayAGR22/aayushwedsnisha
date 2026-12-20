@@ -138,9 +138,69 @@
     spawnPetals(48);
   });
 
-  /* ==================== 2. HERO SCROLL CUE & ROYAL SCROLL UNROLL ==================== */
-  document.getElementById('scroll-cue-btn').addEventListener('click', () => {
-    document.getElementById('invitation-scroll').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  /* ==================== 2. GANESHA LANDING REVEAL & ROYAL SCROLL UNROLL ==================== */
+  let inviteUnlocked = false;
+
+  function unlockInvitation() {
+    if (inviteUnlocked) {
+      document.getElementById('invitation-scroll').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    inviteUnlocked = true;
+    document.body.classList.remove('landing-locked');
+    spawnPetals(32);
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        document.getElementById('invitation-scroll').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    });
+  }
+
+  document.getElementById('scroll-cue-btn').addEventListener('click', unlockInvitation);
+
+  // Unlock on wheel scroll (desktop / trackpad)
+  window.addEventListener(
+    'wheel',
+    (e) => {
+      if (!inviteUnlocked && e.deltaY > 10) {
+        unlockInvitation();
+      }
+    },
+    { passive: true }
+  );
+
+  // Unlock on upward swipe (mobile touch)
+  let touchStartY = null;
+  window.addEventListener(
+    'touchstart',
+    (e) => {
+      if (!inviteUnlocked && e.touches.length === 1) {
+        touchStartY = e.touches[0].clientY;
+      }
+    },
+    { passive: true }
+  );
+
+  window.addEventListener(
+    'touchmove',
+    (e) => {
+      if (!inviteUnlocked && touchStartY !== null && e.touches.length === 1) {
+        const deltaY = touchStartY - e.touches[0].clientY;
+        if (deltaY > 24) {
+          touchStartY = null;
+          unlockInvitation();
+        }
+      }
+    },
+    { passive: true }
+  );
+
+  // Unlock on keyboard scroll keys
+  window.addEventListener('keydown', (e) => {
+    if (!inviteUnlocked && ['ArrowDown', 'PageDown', ' '].includes(e.key)) {
+      e.preventDefault();
+      unlockInvitation();
+    }
   });
 
   const royalScroll = document.getElementById('royal-scroll');
@@ -167,7 +227,7 @@
     }
   });
 
-  /* ==================== 3. SAVE TO CALENDAR (GOOGLE + .ICS) ==================== */
+  /* ==================== 3. SAVE TO GOOGLE CALENDAR ==================== */
   function buildGoogleCalUrl({ title, start, end, details, location }) {
     const params = new URLSearchParams({
       action: 'TEMPLATE',
@@ -179,10 +239,7 @@
     return `https://calendar.google.com/calendar/render?${params.toString()}`;
   }
 
-  const calToggleBtn = document.getElementById('calendar-toggle-btn');
-  const calMenu = document.getElementById('calendar-menu');
   const googleCalLink = document.getElementById('google-cal-link');
-  const icsDownloadBtn = document.getElementById('ics-download-btn');
 
   googleCalLink.href = buildGoogleCalUrl({
     title: "Aayush & Nisha's Wedding",
@@ -192,57 +249,6 @@
       'Join us to celebrate the wedding of Aayush Agrawal & Nisha Agrawal! Events: Mayra & Bhaat, Sangeet (8 Feb) and Haldi Carnival, Nikasi & Baraat (9 Feb). Directions: ' +
       VENUE_MAPS_URL,
     location: VENUE_NAME,
-  });
-
-  calToggleBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    const isHidden = calMenu.hidden;
-    calMenu.hidden = !isHidden;
-    calToggleBtn.setAttribute('aria-expanded', String(isHidden));
-  });
-
-  document.addEventListener('click', (e) => {
-    if (!calMenu.hidden && !calMenu.contains(e.target) && e.target !== calToggleBtn) {
-      calMenu.hidden = true;
-      calToggleBtn.setAttribute('aria-expanded', 'false');
-    }
-  });
-
-  icsDownloadBtn.addEventListener('click', () => {
-    const icsContent = [
-      'BEGIN:VCALENDAR',
-      'VERSION:2.0',
-      'PRODID:-//Aayush & Nisha Wedding//EN',
-      'BEGIN:VEVENT',
-      'UID:aayush-nisha-wedding-2027@invite',
-      'DTSTAMP:20261216T120000Z',
-      'DTSTART:20270208T120000',
-      'DTEND:20270209T235900',
-      "SUMMARY:Aayush & Nisha's Wedding",
-      `LOCATION:${VENUE_NAME}`,
-      `DESCRIPTION:Celebrate the wedding of Aayush Agrawal & Nisha Agrawal! Mayra & Bhaat, Sangeet (8 Feb) and Haldi Carnival, Nikasi & Baraat (9 Feb). Directions: ${VENUE_MAPS_URL}`,
-      'BEGIN:VALARM',
-      'TRIGGER:-P1D',
-      'ACTION:DISPLAY',
-      "DESCRIPTION:Reminder: Aayush & Nisha's Wedding tomorrow!",
-      'END:VALARM',
-      'END:VEVENT',
-      'END:VCALENDAR',
-    ].join('\r\n');
-
-    const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'Aayush-Nisha-Wedding-2027.ics';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-
-    calMenu.hidden = true;
-    calToggleBtn.setAttribute('aria-expanded', 'false');
-    openModal('calendar-sheet-modal');
   });
 
   /* ==================== 4. CAROUSELS (CELEBRATIONS + PRE-WEDDING) ==================== */
@@ -829,7 +835,6 @@
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       closeLightbox();
-      closeModal('calendar-sheet-modal');
       closeModal('event-detail-modal');
     }
   });

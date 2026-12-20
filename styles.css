@@ -63,6 +63,52 @@ body {
   gap: 18px;
 }
 
+.invite-content {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  animation: revealInvite 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes revealInvite {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Initial Ganesha-only landing state */
+body.landing-locked {
+  overflow: hidden;
+  height: 100svh;
+}
+
+body.landing-locked .invite-shell {
+  min-height: 100svh;
+  padding: 12px 14px;
+  justify-content: center;
+}
+
+body.landing-locked .hero-card {
+  width: 100%;
+  max-height: calc(100svh - 24px);
+}
+
+body.landing-locked .hero-art-wrap {
+  height: calc(100svh - 24px);
+  max-height: 760px;
+  aspect-ratio: auto;
+}
+
+body.landing-locked .invite-content,
+body.landing-locked .floating-petals-btn {
+  display: none;
+}
+
 /* Base Card */
 .card {
   position: relative;
