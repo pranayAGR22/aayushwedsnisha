@@ -561,6 +561,9 @@
       img.src = photo.public_url;
       img.alt = photo.file_name || 'Wedding album photo';
       img.loading = 'lazy';
+      img.addEventListener('error', () => {
+        item.remove();
+      });
       const badge = document.createElement('span');
       badge.className = 'album-check';
       badge.setAttribute('aria-hidden', 'true');
