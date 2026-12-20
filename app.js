@@ -540,57 +540,157 @@
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
   });
 
-  /* ==================== 8. COLLABORATIVE PHOTO ALBUM ==================== */
-  const ALBUM_KEY = 'aayush_nisha_album_v1';
+  /* ==================== 8. COLLABORATIVE PHOTO ALBUM (SHARED VIA SUPABASE) ==================== */
+  const ALBUM_ENDPOINT = `${SUPABASE_URL}/rest/v1/album_photos`;
+  const STORAGE_BUCKET = 'wedding-photos';
+  const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB
+
   const albumInput = document.getElementById('album-file-input');
   const uploadDropzone = document.getElementById('upload-dropzone');
   const albumGrid = document.getElementById('album-grid');
   const albumStatus = document.getElementById('album-status');
 
   let albumPhotos = [];
-  try {
-    const saved = localStorage.getItem(ALBUM_KEY);
-    if (saved) albumPhotos = JSON.parse(saved);
-  } catch (_) {}
 
   function renderAlbum() {
     albumGrid.innerHTML = '';
     albumPhotos.forEach((photo, idx) => {
       const item = document.createElement('div');
       item.className = 'album-thumb';
-      item.innerHTML = `<img src="${photo.src}" alt="${photo.name}" /><span class="album-check" aria-hidden="true">✓</span>`;
+      const img = document.createElement('img');
+      img.src = photo.public_url;
+      img.alt = photo.file_name || 'Wedding album photo';
+      img.loading = 'lazy';
+      const badge = document.createElement('span');
+      badge.className = 'album-check';
+      badge.setAttribute('aria-hidden', 'true');
+      badge.textContent = '✓';
+      item.append(img, badge);
+
       item.addEventListener('click', () => {
         openLightbox(
-          albumPhotos.map((p) => ({ src: p.src, alt: p.name, caption: `Shared to Wedding Album · ${p.name}` })),
+          albumPhotos.map((p) => ({
+            src: p.public_url,
+            alt: p.file_name || 'Wedding photo',
+            caption: 'Shared to Aayush & Nisha’s Wedding Album',
+          })),
           idx
         );
       });
       albumGrid.appendChild(item);
     });
   }
-  renderAlbum();
 
-  function handleFiles(files) {
-    const valid = Array.from(files).filter((f) => f.type.startsWith('image/'));
+  async function fetchAlbumPhotos() {
+    try {
+      const res = await fetch(
+        `${ALBUM_ENDPOINT}?select=id,file_name,public_url,created_at&order=created_at.desc&limit=100`,
+        {
+          headers: {
+            apikey: SUPABASE_PUBLISHABLE_KEY,
+          },
+        }
+      );
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      albumPhotos = await res.json();
+      renderAlbum();
+    } catch (err) {
+      console.error('Failed to load wedding album:', err);
+    }
+  }
+
+  fetchAlbumPhotos();
+
+  function makeUniqueFileName(originalName, mimeType) {
+    const extMatch = (originalName || '').match(/\.([a-zA-Z0-9]{2,5})$/);
+    let ext = extMatch ? extMatch[1].toLowerCase() : '';
+    if (!['jpg', 'jpeg', 'png', 'webp', 'gif'].includes(ext)) {
+      ext = mimeType === 'image/png' ? 'png' : mimeType === 'image/webp' ? 'webp' : 'jpg';
+    }
+    const uid =
+      typeof crypto !== 'undefined' && crypto.randomUUID
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    return `${uid}.${ext}`;
+  }
+
+  async function handleFiles(files) {
+    const valid = Array.from(files).filter((f) => f.type && f.type.startsWith('image/'));
     if (!valid.length) return;
 
+    const oversized = valid.filter((f) => f.size > MAX_FILE_BYTES);
+    const uploadable = valid.filter((f) => f.size <= MAX_FILE_BYTES);
+
+    if (!uploadable.length) {
+      albumStatus.className = 'form-status error';
+      albumStatus.textContent = 'Please select images smaller than 10 MB each.';
+      return;
+    }
+
+    albumStatus.className = 'form-status';
+    albumStatus.textContent = `Uploading ${uploadable.length} ${uploadable.length === 1 ? 'photo' : 'photos'}...`;
+
     let added = 0;
-    valid.forEach((file) => {
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        albumPhotos.unshift({ name: file.name, src: ev.target.result });
+    const newlyAdded = [];
+
+    for (const file of uploadable) {
+      try {
+        const uniqueName = makeUniqueFileName(file.name, file.type);
+        const storagePath = `uploads/${uniqueName}`;
+        const uploadUrl = `${SUPABASE_URL}/storage/v1/object/${STORAGE_BUCKET}/${storagePath}`;
+
+        const uploadRes = await fetch(uploadUrl, {
+          method: 'POST',
+          headers: {
+            apikey: SUPABASE_PUBLISHABLE_KEY,
+            'Content-Type': file.type || 'image/jpeg',
+          },
+          body: file,
+        });
+        if (!uploadRes.ok) throw new Error(`Storage HTTP ${uploadRes.status}`);
+
+        const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/${STORAGE_BUCKET}/${storagePath}`;
+        const safeName = (file.name || uniqueName).slice(0, 200);
+
+        const metaRes = await fetch(ALBUM_ENDPOINT, {
+          method: 'POST',
+          headers: {
+            apikey: SUPABASE_PUBLISHABLE_KEY,
+            'Content-Type': 'application/json',
+            Prefer: 'return=representation',
+          },
+          body: JSON.stringify({
+            file_name: safeName,
+            storage_path: storagePath,
+            public_url: publicUrl,
+          }),
+        });
+        if (!metaRes.ok) throw new Error(`DB HTTP ${metaRes.status}`);
+
+        const inserted = await metaRes.json();
+        const row =
+          Array.isArray(inserted) && inserted[0]
+            ? inserted[0]
+            : { file_name: safeName, public_url: publicUrl };
+
+        newlyAdded.unshift(row);
         added += 1;
-        if (added === valid.length) {
-          try {
-            localStorage.setItem(ALBUM_KEY, JSON.stringify(albumPhotos.slice(0, 12)));
-          } catch (_) {}
-          renderAlbum();
-          albumStatus.className = 'form-status';
-          albumStatus.textContent = `✓ ${added} ${added === 1 ? 'photo' : 'photos'} added to the wedding album`;
-        }
-      };
-      reader.readAsDataURL(file);
-    });
+      } catch (err) {
+        console.error('Photo upload failed:', err);
+      }
+    }
+
+    if (added > 0) {
+      albumPhotos = [...newlyAdded, ...albumPhotos];
+      renderAlbum();
+      albumStatus.className = 'form-status';
+      albumStatus.textContent = `✓ ${added} ${added === 1 ? 'photo' : 'photos'} added to the wedding album` +
+        (oversized.length ? ` (${oversized.length} skipped over 10 MB)` : '');
+      spawnPetals(24);
+    } else {
+      albumStatus.className = 'form-status error';
+      albumStatus.textContent = 'Could not upload photo right now. Please try again.';
+    }
   }
 
   albumInput.addEventListener('change', (e) => {
